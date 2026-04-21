@@ -13,6 +13,7 @@
 #include <iomanip>
 #include <time.h>
 #include <sys/time.h>
+#include <unistd.h>
 #include <TFile.h>
 #include <TTree.h>
 #include <TH2D.h>
@@ -391,10 +392,10 @@ public:
   }
 private:
   uint64_t TTT_V1730[N_FADC_BOARD];
-  static constexpr uint64_t TTT_V1730_MAX = pow(2, 48);
+  static constexpr uint64_t TTT_V1730_MAX = (1ULL << 48);
   static constexpr double freqV1730 = 125.0e+6;//(Hz)
   uint64_t TTT_MADC[N_MADC];
-  static constexpr uint64_t TTT_MADC_MAX = pow(2, 30);
+  static constexpr uint64_t TTT_MADC_MAX = (1ULL << 30);
   static constexpr double freqMADC = 62.5e+6;//(Hz)
 };
 
