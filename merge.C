@@ -19,7 +19,8 @@
 using namespace std;
 // #define DEBUG
 
-#define MATCH_ONLY
+// Uncomment to discard unmatched NestDAQ events.
+// #define MATCH_ONLY
 
 // --------------------------------------
 // Artemis lib
@@ -376,6 +377,9 @@ int merge (TString fname_gr, TString fname_sakra) {
     ULong64_t timestamp_babirl, babirl_evtn, nestdaq_evtn;
     Double_t timestamp_nestdaq;
 
+    Bool_t SAKRA_matched = false;
+    out_tree->Branch("SAKRA_matched", &SAKRA_matched, "SAKRA_matched/O");
+
     // Reuse the analyzer leaf lists, including both dimensions and the ROOT type.
     for (TBranch* branch : sakra_arrays) {
         out_tree->Branch(branch->GetName(), branch->GetAddress(), branch->GetTitle());
@@ -422,6 +426,7 @@ int merge (TString fname_gr, TString fname_sakra) {
     };
 
     auto ClearBabirlData = [&]() {
+        SAKRA_matched = false;
         std::fill_n(TTT_V1190, N_V1190, (UInt_t)-9999);
         std::fill_n(V1190hit, N_V1190 * V1190_CH, (Int_t)-9999);
         std::fill_n(TTT, N_FADC_BOARD, (ULong64_t)-9999);
@@ -525,7 +530,12 @@ int merge (TString fname_gr, TString fname_sakra) {
 #endif
 
 	nestdaq_in_tree->GetEntry(nestdaq_idx);
-	babirl_in_tree->GetEntry(babirl_idx);
+	if (babirl_in_tree->GetEntry(babirl_idx) <= 0) {
+	    cerr << "[ERROR] Cannot read SAKRA entry " << babirl_idx << endl;
+	    fout->Close();
+	    return 1;
+	}
+	SAKRA_matched = true;
 
 	out_tree->Fill();
 	event_match++;

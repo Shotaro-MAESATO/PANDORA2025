@@ -223,8 +223,7 @@ int ExtractRunNo(const std::string& _ridf_path){
 }
 std::vector<double> trapezoidal(const std::vector<double> &wave, int L, int G) {
   std::vector<double> ret;
-  //  int length = wave.size();
-  int length = RECORD_LENGTH;
+  int length = wave.size();
   for (int j=0, n=length-(2*L+G); j<n; j++){
     float tmp = 0;
     for (int k=0; k<L; k++){
@@ -456,19 +455,21 @@ int main(int argc, char *argv[]){
   
   signal(SIGINT, stop_dataread);
   
-    //if(argc!=3){
   if(argc<3){
-    cerr << argv[0] << " ifile ofile [use_Amax] [evt_stop]" << endl;
-    return 0;
+    cerr << argv[0] << " ifile ofile [true|false|--no-amax] [evt_stop]" << endl;
+    return 1;
   }
-  bool use_Amax = false;
+  bool use_Amax = true;
   if(argc>=4){
     string arg4 = argv[3];
-    if(arg4 == "true" || arg4 == "1" || arg4 == "T" || arg4 == "t"){
-      use_Amax = true;
-      cout << "Amax fillter on" << endl;
+    if(arg4 == "--no-amax" || arg4 == "false" || arg4 == "0" || arg4 == "F" || arg4 == "f"){
+      use_Amax = false;
+    }else if(arg4 != "true" && arg4 != "1" && arg4 != "T" && arg4 != "t"){
+      cerr << "Invalid Amax option: " << arg4 << endl;
+      return 1;
     }
   }
+  cout << "Amax filter " << (use_Amax ? "on" : "off") << endl;
 
   if(argc>=5){
     evt_stop=atoi(argv[4]);
@@ -1066,8 +1067,11 @@ switch(seg_id.Module){
     ADC_ch->Fill(FADC_CH*board+ch,ADC[board][ch]);
     ADCCor_ch->Fill(FADC_CH*board+ch,ADC_cor[board][ch]);
     //pid parameter
-    if(use_Amax && ADC_cor[board][ch]!=0){
-      data_tra[board][ch] = trapezoidal(data_bsub, 20, 0);
+    // The filter needs two integration windows and a gap, in samples.
+    const int filter_length = 20;
+    const int filter_gap = 0;
+    if(use_Amax && ADC_cor[board][ch]!=0 && data_bsub.size() > 2*filter_length+filter_gap){
+      data_tra[board][ch] = trapezoidal(data_bsub, filter_length, filter_gap);
       double max_amax = *std::max_element(data_tra[board][ch].begin(), data_tra[board][ch].end());
       double min_amax = *std::min_element(data_tra[board][ch].begin(), data_tra[board][ch].end());
       double diff_amax = std::abs(max_amax - min_amax);
