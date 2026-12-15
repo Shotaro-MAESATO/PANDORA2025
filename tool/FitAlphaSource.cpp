@@ -1,7 +1,7 @@
 // fit  gaus(),  gaus(0)+gaus(3)
 
 int N_FADC_BOARD = 3;
-int N_CH = 16;
+int FADC_CH = 16;
 int hist_xmin = 1000;
 int hist_xmax = 5000;
 
@@ -19,7 +19,7 @@ void FitAlphaSource(const TString& input_file){
       TCanvas* c = new TCanvas(Form("Board%d",i),Form("Board%d",i),800, 800);
       c->Divide(4,4);
       
-      for(int j=0;j<N_CH;++j){
+      for(int j=0;j<FADC_CH;++j){
 	c->cd(j+1);
 	TH1D* h = (TH1D*)fin->Get(Form("fadc%d_%02d",i,j));
 	if(!h){

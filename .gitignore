@@ -1,23 +1,27 @@
-# gomi root
-*.root
+# Analyzer and ROOT build products
+/deco.mpv
+/MyclassDict.cpp
+*.o
+*.so
+*.pcm
+*.rootmap
+AutoDict_*
+*_C.d
 
-# Coflict
+# Experiment data and local links
+*.root
+*.ridf
 artemis/
 root/
 taro/
-ridf/
-
-# Rawdata Symbolic Link
 rawdata
 ridf
 ridf_d202510a
 root_d202510a
 root_file_sakra
 
-
-# emacs backup
+# Editor backups, autosaves and lock files
 *~
-
-# Binary File
-deco.mpv
-
+\#*
+.#*
+.DS_Store
